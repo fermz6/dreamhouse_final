@@ -1,0 +1,19 @@
+body {
+  margin: 0;
+  background-color: #fff0f6;
+  font-family: Arial, sans-serif;
+}
+
+.text-barbie {
+  color: #e0218a;
+}
+
+.btn-barbie {
+  background-color: #e0218a;
+  color: white;
+}
+
+.btn-barbie:hover {
+  background-color: #ad1457;
+  color: white;
+}
