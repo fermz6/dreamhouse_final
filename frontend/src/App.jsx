@@ -1,28 +1,63 @@
+
+import { useState } from "react";
 import { House } from "lucide-react";
 
+import Navbar from "./components/Navbar";
+
+import Live from "./pages/Live";
+import History from "./pages/History";
+import Control from "./pages/Control";
+
+import "./App.css";
+
 function App() {
+  const [activePage, setActivePage] = useState("live");
+
   return (
-    <div className="container py-5 text-center">
+    <div className="container py-4">
 
-      <House size={60} className="text-barbie mb-3" />
+      {/* Main header */}
+      <header className="text-center mb-4">
 
-      <h1 className="display-4 fw-bold text-barbie">
-        Barbie Dreamhouse
-      </h1>
+        <House
+          size={55}
+          className="text-barbie mb-3"
+        />
 
-      <p className="text-secondary">
-        Smart Home Dashboard
-      </p>
+        <h1 className="display-4 fw-bold text-barbie">
+          Barbie Dreamhouse Dashboard
+        </h1>
 
-      <div className="card shadow-sm border-0 p-4 mt-4">
-        <h3>Welcome to Dreamhouse</h3>
+        <p className="text-secondary">
+        Fernanda Magaña Zapata A01663341 | Vanessa Jacqueline Troncoso Ortega A01663244
+        </p>
 
-        <p>React and Bootstrap are working!</p>
+      </header>
 
-        <button className="btn btn-barbie">
-          Live Dashboard
-        </button>
-      </div>
+      {/* Navigation */}
+      <Navbar
+        activePage={activePage}
+        setActivePage={setActivePage}
+      />
+
+      {/* Active page */}
+      <main>
+
+        {activePage === "live" && <Live />}
+
+        {activePage === "history" && <History />}
+
+        {activePage === "control" && <Control />}
+
+      </main>
+
+      {/* Footer */}
+      <footer className="text-center text-secondary
+                         small mt-5 pb-3">
+
+        Team 3 | November 2026
+
+      </footer>
 
     </div>
   );
