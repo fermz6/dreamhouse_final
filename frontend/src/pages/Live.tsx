@@ -1,5 +1,5 @@
-
 import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
 
 import {
   BedDouble,
@@ -11,6 +11,13 @@ import {
   Wifi,
 } from "lucide-react";
 
+import type { LucideIcon } from "lucide-react";
+
+import type {
+  SensorReading,
+  Actuator,
+} from "../types";
+
 import {
   getSensorReadings,
   getActuators,
@@ -19,8 +26,24 @@ import {
 import SensorCard from "../components/SensorCard";
 import ActuatorCard from "../components/ActuatorCard";
 
+// Sensor configuration
+interface SensorDefinition {
+  id: number;
+  type?: string;
+}
+
+// Room component properties
+interface RoomCardProps {
+  title: string;
+  icon: LucideIcon;
+  children: ReactNode;
+}
+
+// Latest readings indexed by device ID
+type ReadingsMap = Record<number, SensorReading | null>;
+
 // Sensor IDs and measurement types
-const sensorDefinitions = [
+const sensorDefinitions: SensorDefinition[] = [
   { id: 10, type: "Temperature" },
   { id: 1, type: "Light" },
   { id: 14, type: "Rain" },
@@ -36,7 +59,12 @@ const sensorDefinitions = [
 ];
 
 // Reusable room container
-function RoomCard({ title, icon: Icon, children }) {
+function RoomCard({
+  title,
+  icon: Icon,
+  children,
+}: RoomCardProps) {
+
   return (
     <div className="col-12 col-md-6 col-xl-4">
       <div className="card room-card shadow-sm h-100">
@@ -57,38 +85,61 @@ function RoomCard({ title, icon: Icon, children }) {
 }
 
 function Live() {
-  const [readings, setReadings] = useState({});
-  const [actuators, setActuators] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [lastUpdate, setLastUpdate] = useState(null);
+
+  const [readings, setReadings] =
+    useState<ReadingsMap>({});
+
+  const [actuators, setActuators] =
+    useState<Actuator[]>([]);
+
+  const [loading, setLoading] =
+    useState<boolean>(true);
+
+  const [error, setError] =
+    useState<string>("");
+
+  const [lastUpdate, setLastUpdate] =
+    useState<Date | null>(null);
 
   useEffect(() => {
-    let active = true;
-    let timer;
 
-    async function loadLiveData() {
+    let active = true;
+    let timer: number | undefined;
+
+    async function loadLiveData(): Promise<void> {
+
       try {
+
         const [sensorResults, actuatorData] =
           await Promise.all([
+
             Promise.all(
-              sensorDefinitions.map(async (sensor) => {
-                const data = await getSensorReadings(
-                  sensor.id,
-                  100
-                );
+              sensorDefinitions.map(
+                async (sensor): Promise<
+                  [number, SensorReading | null]
+                > => {
 
-                const latest = data.find(
-                  (reading) =>
-                    reading.device_id === sensor.id &&
-                    (
-                      !sensor.type ||
-                      reading.measurement_type === sensor.type
-                    )
-                );
+                  const data = await getSensorReadings(
+                    sensor.id,
+                    100
+                  );
 
-                return [sensor.id, latest ?? null];
-              })
+                  const latest = data.find(
+                    (reading) =>
+                      reading.device_id === sensor.id &&
+                      (
+                        !sensor.type ||
+                        reading.measurement_type ===
+                          sensor.type
+                      )
+                  );
+
+                  return [
+                    sensor.id,
+                    latest ?? null,
+                  ];
+                }
+              )
             ),
 
             getActuators(),
@@ -96,22 +147,33 @@ function Live() {
 
         if (!active) return;
 
-        setReadings(Object.fromEntries(sensorResults));
+        setReadings(
+          Object.fromEntries(sensorResults)
+        );
+
         setActuators(actuatorData);
         setLastUpdate(new Date());
         setError("");
 
       } catch (err) {
+
         if (!active) return;
 
         console.error(err);
-        setError("Could not refresh dashboard data");
+
+        setError(
+          "Could not refresh dashboard data"
+        );
 
       } finally {
+
         if (active) {
           setLoading(false);
 
-          timer = setTimeout(loadLiveData, 3000);
+          timer = window.setTimeout(
+            loadLiveData,
+            3000
+          );
         }
       }
     }
@@ -120,19 +182,27 @@ function Live() {
 
     return () => {
       active = false;
-      clearTimeout(timer);
+      window.clearTimeout(timer);
     };
+
   }, []);
 
-  // Find the latest reading of a sensor
-  const getReading = (deviceId) => {
+  // Find the latest sensor reading
+  const getReading = (
+    deviceId: number
+  ): SensorReading | null | undefined => {
+
     return readings[deviceId];
   };
 
-  // Find the current state of an actuator
-  const getActuator = (deviceId) => {
+  // Find the current actuator state
+  const getActuator = (
+    deviceId: number
+  ): Actuator | undefined => {
+
     return actuators.find(
-      (actuator) => actuator.device_id === deviceId
+      (actuator) =>
+        actuator.device_id === deviceId
     );
   };
 
@@ -176,6 +246,7 @@ function Live() {
       <div className="row g-4">
 
         {/* BEDROOM */}
+
         <RoomCard title="Bedroom" icon={BedDouble}>
 
           <ActuatorCard
@@ -191,6 +262,7 @@ function Live() {
         </RoomCard>
 
         {/* KITCHEN */}
+
         <RoomCard title="Kitchen" icon={CookingPot}>
 
           <SensorCard
@@ -236,6 +308,7 @@ function Live() {
         </RoomCard>
 
         {/* GARDEN */}
+
         <RoomCard title="Garden" icon={Flower2}>
 
           <SensorCard
@@ -261,6 +334,7 @@ function Live() {
         </RoomCard>
 
         {/* GARAGE */}
+
         <RoomCard title="Garage" icon={Car}>
 
           <SensorCard
@@ -276,6 +350,7 @@ function Live() {
         </RoomCard>
 
         {/* ENTRANCE */}
+
         <RoomCard title="Entrance" icon={DoorOpen}>
 
           <SensorCard
@@ -301,6 +376,7 @@ function Live() {
         </RoomCard>
 
         {/* ELEVATOR */}
+
         <RoomCard title="Elevator" icon={ArrowUpDown}>
 
           <ActuatorCard
@@ -321,7 +397,6 @@ function Live() {
         </RoomCard>
 
       </div>
-
     </section>
   );
 }
