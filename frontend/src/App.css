@@ -83,3 +83,420 @@
     }
   }
   
+
+/* HISTORY DASHBOARD */
+
+.history-stat {
+  background-color: #fff0f6;
+  border: 1px solid #f8bbd0;
+  border-radius: 12px;
+  padding: 18px 12px;
+  text-align: center;
+}
+
+.history-stat h4 {
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+.history-table {
+  max-height: 400px;
+  overflow: auto;
+}
+
+.history-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.history-table thead th {
+  background-color: #fce4ec;
+  color: #ad1457;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.history-table tbody td {
+  font-size: 0.9rem;
+  padding: 12px;
+}
+
+.history-table .badge {
+  font-size: 0.75rem;
+}
+
+.form-select {
+  border-color: #f8bbd0;
+}
+
+.form-select:focus {
+  border-color: #e0218a;
+  box-shadow: 0 0 0 0.2rem rgba(224, 33, 138, 0.15);
+}
+
+.form-label {
+  color: #ad1457;
+  font-weight: 500;
+}
+
+/* RFID ACCESS HISTORY */
+
+.access-authorized {
+  background-color: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.access-denied {
+  background-color: #fff1f2;
+  border-color: #fecdd3;
+}
+
+/* OVEN AND RFID HISTORY */
+
+.history-stat svg {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.history-stat h3 {
+  font-weight: 600;
+}
+
+/* OVEN DIGITAL SIGNALS */
+
+.oven-signals {
+  background-color: #fffafd;
+  border: 1px solid #f8bbd0;
+  border-radius: 14px;
+  padding: 18px;
+}
+
+.signal-panel {
+  background-color: white;
+  border: 1px solid #f5e4ec;
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.signal-panel h6 {
+  margin-bottom: 8px;
+}
+
+@media (max-width: 576px) {
+  .oven-signals {
+    padding: 10px;
+  }
+
+  .signal-panel {
+    padding: 8px;
+  }
+}
+
+/* NE555 TIMING ANALYSIS */
+
+.cycle-information {
+  background-color: #ffffff;
+  border: 1px solid #f8bbd0;
+  border-left: 4px solid #e0218a;
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 0.85rem;
+  color: #555555;
+}
+
+.cycle-information div {
+  padding: 4px 0;
+}
+
+.cycle-information strong {
+  color: #ad1457;
+}
+
+.oven-signals .history-stat {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 105px;
+}
+
+.oven-signals .history-stat .badge {
+  font-size: 0.75rem;
+  white-space: normal;
+}
+
+@media (max-width: 576px) {
+  .oven-signals .history-stat h4 {
+    font-size: 1.2rem;
+  }
+}
+
+/* CONTROL DASHBOARD */
+
+.control-card {
+  background-color: white;
+  border: 1px solid #f8bbd0;
+  border-radius: 16px;
+}
+
+.control-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  background-color: #fce4ec;
+  color: #e0218a;
+  border-radius: 14px;
+}
+
+.control-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.control-buttons .btn {
+  flex: 1;
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 10px 8px;
+}
+
+.control-feedback {
+  background-color: #fff5f9;
+  border: 1px solid #f5e4ec;
+  border-radius: 10px;
+  padding: 12px;
+  min-height: 85px;
+}
+
+.control-card .badge {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.control-card .btn:disabled {
+  opacity: 0.45;
+}
+
+@media (max-width: 576px) {
+  .control-icon {
+    width: 45px;
+    height: 45px;
+  }
+
+  .control-buttons .btn {
+    font-size: 0.8rem;
+  }
+}
+
+
+
+/* SHARED API CONNECTION STATUS */
+
+.connection-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 16px;
+  border-radius: 50px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 0.3s ease,
+              color 0.3s ease;
+}
+
+.connection-status.connected {
+  background-color: rgba(0, 133, 43, 0.12);
+  color: #00852b;
+}
+
+.connection-status.disconnected {
+  background-color: rgba(220, 53, 69, 0.12);
+  color: #dc3545;
+}
+
+.connection-status.connecting {
+  background-color: rgba(108, 117, 125, 0.12);
+  color: #6c757d;
+}
+
+
+/* 
+   BARBIE DREAMHOUSE HEADER
+*/
+
+.dreamhouse-header {
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  padding: 28px 20px 24px;
+  margin-bottom: 24px;
+
+  background: linear-gradient(
+    135deg,
+    #fff6fa 0%,
+    #fce4ec 50%,
+    #f9cde4 100%
+  );
+
+  border: 1px solid #f8bbd0;
+  border-radius: 24px;
+  box-shadow: 0 6px 24px rgba(224, 33, 138, 0.08);
+}
+
+/* Barbie logo */
+
+.dreamhouse-logo-container {
+  width: 90px;
+  height: 90px;
+  margin: 0 auto 14px;
+  padding: 12px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background-color: white;
+  border: 2px solid #f8bbd0;
+  border-radius: 50%;
+
+  box-shadow: 0 4px 18px rgba(224, 33, 138, 0.15);
+}
+
+.dreamhouse-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Main title */
+
+.dreamhouse-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 700;
+  font-style: italic;
+  color: #e0218a;
+  letter-spacing: -1px;
+  margin-bottom: 8px;
+}
+
+/* Subtitle */
+
+.dreamhouse-subtitle {
+  color: #ad1457;
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+/* Decorative heart divider */
+
+.dreamhouse-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #e0218a;
+  margin-bottom: 14px;
+}
+
+.dreamhouse-divider span:first-child,
+.dreamhouse-divider span:last-child {
+  width: 45px;
+  height: 1px;
+  background-color: #e9a4c8;
+}
+
+/* Team information */
+
+.dreamhouse-authors {
+  color: #765265;
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin-bottom: 12px;
+}
+
+.authors-separator {
+  color: #e0218a;
+  margin: 0 4px;
+}
+
+.dreamhouse-team {
+  display: inline-block;
+  padding: 6px 18px;
+  background-color: rgba(255, 255, 255, 0.85);
+  border: 1px solid #f8bbd0;
+  border-radius: 50px;
+  color: #ad1457;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+
+/* Decorative sparkles */
+
+.header-sparkle {
+  position: absolute;
+  color: #e0218a;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.sparkle-one {
+  top: 25%;
+  left: 12%;
+  font-size: 28px;
+}
+
+.sparkle-two {
+  top: 60%;
+  left: 22%;
+  font-size: 20px;
+}
+
+.sparkle-three {
+  top: 18%;
+  right: 15%;
+  font-size: 32px;
+}
+
+.sparkle-four {
+  top: 65%;
+  right: 10%;
+  font-size: 22px;
+}
+
+/* Responsive design */
+
+@media (max-width: 576px) {
+  .dreamhouse-header {
+    padding: 24px 12px;
+    border-radius: 18px;
+  }
+
+  .dreamhouse-logo-container {
+    width: 75px;
+    height: 75px;
+  }
+
+  .dreamhouse-subtitle {
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+  }
+
+  .dreamhouse-authors {
+    font-size: 0.75rem;
+    line-height: 1.8;
+  }
+
+  .header-sparkle {
+    opacity: 0.15;
+  }
+}

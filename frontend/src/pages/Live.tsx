@@ -1,3 +1,4 @@
+import ConnectionStatus from "../components/ConnectionStatus";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
@@ -8,7 +9,6 @@ import {
   Car,
   DoorOpen,
   ArrowUpDown,
-  Wifi,
 } from "lucide-react";
 
 import type { LucideIcon } from "lucide-react";
@@ -130,7 +130,7 @@ function Live() {
                       (
                         !sensor.type ||
                         reading.measurement_type ===
-                          sensor.type
+                        sensor.type
                       )
                   );
 
@@ -217,10 +217,10 @@ function Live() {
         </h3>
 
         {!loading && !error && (
-          <span className="text-success">
-            <Wifi size={18} className="me-1" />
-            API connected
-          </span>
+          <ConnectionStatus
+            connected={!loading && !error}
+            loading={loading}
+          />
         )}
 
       </div>

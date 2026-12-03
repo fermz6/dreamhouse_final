@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { House } from "lucide-react";
 
 import type { Page } from "./types";
 
@@ -21,22 +20,48 @@ function App() {
 
       {/* Main header */}
 
-      <header className="text-center mb-4">
 
-        <House
-          size={55}
-          className="text-barbie mb-3"
-        />
+      <header className="dreamhouse-header">
 
-        <h1 className="display-4 fw-bold text-barbie">
+        <span className="header-sparkle sparkle-one">✦</span>
+        <span className="header-sparkle sparkle-two">✧</span>
+        <span className="header-sparkle sparkle-three">✦</span>
+        <span className="header-sparkle sparkle-four">✧</span>
+
+        <div className="dreamhouse-logo-container">
+          <img
+            src="/barbie.png"
+            alt="Barbie"
+            className="dreamhouse-logo"
+          />
+        </div>
+
+        <h1 className="dreamhouse-title">
           Barbie Dreamhouse
         </h1>
 
-        <p className="text-secondary">
-          Fernanda Magaña Zapata A01663341 | Vanessa Jacqueline Troncoso Ortega A01663244
+        <p className="dreamhouse-subtitle">
+          Dashboard
         </p>
 
+        <div className="dreamhouse-divider">
+          <span></span>
+          <span>♥</span>
+          <span></span>
+        </div>
+
+        <p className="dreamhouse-authors">
+          Fernanda Magaña Zapata A01663341
+          <span className="authors-separator"> &amp; </span>
+          Vanessa Jacqueline Troncoso Ortega A01663244
+        </p>
+
+        <span className="dreamhouse-team">
+          TEAM 3
+        </span>
+
       </header>
+
 
       {/* Navigation */}
 

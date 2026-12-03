@@ -8,12 +8,28 @@ body {
   color: #e0218a;
 }
 
-.btn-barbie {
-  background-color: #e0218a;
-  color: white;
-}
+/* SHARED BARBIE BUTTONS */
 
-.btn-barbie:hover {
-  background-color: #ad1457;
-  color: white;
+.btn-barbie {
+  --bs-btn-color: #ffffff;
+  --bs-btn-bg: #e0218a;
+  --bs-btn-border-color: #e0218a;
+
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-hover-bg: #ad1457;
+  --bs-btn-hover-border-color: #ad1457;
+
+  --bs-btn-active-color: #ffffff;
+  --bs-btn-active-bg: #880e4f;
+  --bs-btn-active-border-color: #880e4f;
+
+  --bs-btn-disabled-color: #ffffff;
+  --bs-btn-disabled-bg: #e0218a;
+  --bs-btn-disabled-border-color: #e0218a;
+
+  --bs-btn-focus-shadow-rgb: 224, 33, 138;
+
+  border-radius: 8px;
+  font-weight: 500;
+  transition: all 0.2s ease;
 }
