@@ -1,4 +1,6 @@
 
+import { formatDateTimeMs } from "../utils/dateFormat";
+
 import { useState } from "react";
 
 import {
@@ -68,8 +70,8 @@ function OvenSignalChart({
     selectedCycleId === "latest"
       ? cycles[0]
       : cycles.find(
-          (cycle) => cycle.id === selectedCycleId
-        ) ?? cycles[0];
+        (cycle) => cycle.id === selectedCycleId
+      ) ?? cycles[0];
 
   // Prepare digital signal events
   const validEvents = events
@@ -113,9 +115,9 @@ function OvenSignalChart({
 
   const cycleLength = selectedCycle
     ? Math.max(
-        (cycleEnd - selectedCycle.startTime) / 1000,
-        0
-      )
+      (cycleEnd - selectedCycle.startTime) / 1000,
+      0
+    )
     : 0;
 
   // Expand the window if a cycle is too long
@@ -127,7 +129,7 @@ function OvenSignalChart({
   // Center the selected cycle in the chart
   const startTime = selectedCycle
     ? selectedCycle.startTime -
-      ((duration - cycleLength) / 2) * 1000
+    ((duration - cycleLength) / 2) * 1000
     : latestEventTime - duration * 1000;
 
   const endTime =
@@ -142,13 +144,20 @@ function OvenSignalChart({
       ? calculateTimingError(recordedDuration)
       : null;
 
+  const timingDeviation =
+    recordedDuration !== null
+      ? Math.round(
+        (recordedDuration - EXPECTED_DURATION) * 1000
+      )
+      : null;
+
   const pulseStart = selectedCycle
     ? (selectedCycle.startTime - startTime) / 1000
     : null;
 
   const pulseEnd =
     selectedCycle &&
-    selectedCycle.endTime !== null
+      selectedCycle.endTime !== null
       ? (selectedCycle.endTime - startTime) / 1000
       : null;
 
@@ -180,10 +189,10 @@ function OvenSignalChart({
             className="form-select"
             value={
               selectedCycleId === "latest" ||
-              !cycles.some(
-                (cycle) =>
-                  cycle.id === selectedCycleId
-              )
+                !cycles.some(
+                  (cycle) =>
+                    cycle.id === selectedCycleId
+                )
                 ? "latest"
                 : selectedCycleId
             }
@@ -205,14 +214,12 @@ function OvenSignalChart({
                 value={cycle.id}
               >
 
-                {new Date(
-                  cycle.startTime
-                ).toLocaleString()}
+                {formatDateTimeMs(cycle.startTime)}
 
                 {" — "}
 
                 {cycle.duration !== null
-                  ? `${cycle.duration.toFixed(1)} s`
+                  ? `${cycle.duration.toFixed(3)} s`
                   : "Incomplete"}
 
               </option>
@@ -263,7 +270,7 @@ function OvenSignalChart({
 
       {/* Timing statistics */}
 
-      <div className="row g-3 mb-4">
+      <div className="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3 mb-4 justify-content-center">
 
         <div className="col-6 col-lg-3">
 
@@ -274,14 +281,14 @@ function OvenSignalChart({
             </small>
 
             <h4 className="text-barbie mb-0">
-              {EXPECTED_DURATION.toFixed(1)} s
+              {EXPECTED_DURATION.toFixed(3)} s
             </h4>
 
           </div>
 
         </div>
 
-        <div className="col-6 col-lg-3">
+        <div className="col">
 
           <div className="history-stat h-100">
 
@@ -292,7 +299,7 @@ function OvenSignalChart({
             <h4 className="text-barbie mb-0">
 
               {recordedDuration !== null
-                ? `${recordedDuration.toFixed(1)} s`
+                ? `${recordedDuration.toFixed(3)} s`
                 : "—"}
 
             </h4>
@@ -310,17 +317,36 @@ function OvenSignalChart({
             </small>
 
             <h4
-              className={`mb-0 ${
-                timingError === null
-                  ? "text-secondary"
-                  : timingError === 0
-                    ? "text-success"
-                    : "text-barbie"
-              }`}
+              className={`mb-0 ${timingError === null
+                ? "text-secondary"
+                : timingError === 0
+                  ? "text-success"
+                  : "text-barbie"
+                }`}
             >
 
               {timingError !== null
-                ? `${timingError.toFixed(1)}%`
+                ? `${timingError.toFixed(2)}%`
+                : "—"}
+
+            </h4>
+
+          </div>
+
+        </div>
+
+        <div className="col">
+
+          <div className="history-stat h-100">
+
+            <small className="text-secondary">
+              Time deviation
+            </small>
+
+            <h4 className="text-barbie mb-0">
+
+              {timingDeviation !== null
+                ? `${timingDeviation > 0 ? "+" : ""}${timingDeviation} ms`
                 : "—"}
 
             </h4>
@@ -340,13 +366,12 @@ function OvenSignalChart({
             <div className="mt-2">
 
               <span
-                className={`badge ${
-                  selectedCycle?.status === "COMPLETED"
-                    ? "text-bg-success"
-                    : selectedCycle
-                      ? "text-bg-warning"
-                      : "text-bg-secondary"
-                }`}
+                className={`badge ${selectedCycle?.status === "COMPLETED"
+                  ? "text-bg-success"
+                  : selectedCycle
+                    ? "text-bg-warning"
+                    : "text-bg-secondary"
+                  }`}
               >
 
                 {selectedCycle?.status ?? "NO CYCLE"}
@@ -368,18 +393,14 @@ function OvenSignalChart({
           <div>
             <strong>Cycle start: </strong>
 
-            {new Date(
-              selectedCycle.startTime
-            ).toLocaleString()}
+            {formatDateTimeMs(selectedCycle.startTime)}
           </div>
 
           <div>
             <strong>Cycle end: </strong>
 
             {selectedCycle.endTime !== null
-              ? new Date(
-                  selectedCycle.endTime
-                ).toLocaleString()
+              ? formatDateTimeMs(selectedCycle.endTime)
               : "Not recorded"}
           </div>
 
@@ -490,7 +511,7 @@ function OvenSignalChart({
                 recordedDuration !== null && (
 
                   <span className="ms-2 small">
-                    ({recordedDuration.toFixed(1)} s)
+                    ({recordedDuration.toFixed(3)} s)
                   </span>
 
                 )}
@@ -560,7 +581,7 @@ function OvenSignalChart({
 
                     <Tooltip
                       labelFormatter={(time) =>
-                        `${Number(time).toFixed(1)} s`
+                        `${Number(time).toFixed(3)} s`
                       }
                       formatter={(value) =>
                         Number(value) === 1

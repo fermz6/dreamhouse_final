@@ -1,10 +1,14 @@
 
 from sqlalchemy.orm import Session
-from sqlalchemy import func
+from sqlalchemy import func, text
 
 import models
 import schemas
 
+COMMAND_TIMEOUT_SECONDS = 15
+
+class PendingCommandError(Exception):
+    pass
 
 # Get all rooms
 def get_rooms(db: Session):
@@ -169,7 +173,7 @@ def update_actuator_state(
 
         # Update the current state
         actuator.current_state = state.current_state
-        actuator.updated = func.now()
+        actuator.updated = func.now(3)
 
         db.commit()
         db.refresh(actuator)
@@ -185,29 +189,61 @@ def create_command(
     db: Session,
     command: schemas.CommandCreate
 ):
-    actuator = db.get(
-        models.Actuator,
-        command.device_id
-    )
-
-    if actuator is None:
-        raise ValueError("Actuator not found")
-
-    if command.user_id is not None:
-        user = db.get(models.User, command.user_id)
-
-        if user is None:
-            raise ValueError("User not found")
-
-    new_command = models.Command(
-        device_id=command.device_id,
-        user_id=command.user_id,
-        value_command=command.value_command,
-        command_source="WEB",
-        command_status="PENDING"
-    )
 
     try:
+
+        # Lock the actuator during command creation
+        actuator = (
+            db.query(models.Actuator)
+            .filter(
+                models.Actuator.device_id == command.device_id
+            )
+            .with_for_update()
+            .first()
+        )
+
+        if actuator is None:
+            raise ValueError("Actuator not found")
+
+        # Validate the user
+        if command.user_id is not None:
+
+            user = db.get(
+                models.User,
+                command.user_id
+            )
+
+            if user is None:
+                raise ValueError("User not found")
+
+        # Check for an existing pending command
+        pending_command = (
+            db.query(models.Command)
+            .filter(
+                models.Command.device_id == command.device_id,
+                models.Command.command_status == "PENDING"
+            )
+            .with_for_update()
+            .first()
+        )
+
+        if pending_command is not None:
+
+            raise PendingCommandError(
+                f"Device {command.device_id} already has "
+                f"a pending command: "
+                f"#{pending_command.command_id}"
+            )
+
+        # Register the new command
+        new_command = models.Command(
+            device_id=command.device_id,
+            user_id=command.user_id,
+            value_command=command.value_command,
+            command_source="WEB",
+            command_status="PENDING"
+        )
+
         db.add(new_command)
         db.commit()
         db.refresh(new_command)
@@ -215,16 +251,18 @@ def create_command(
         return new_command
 
     except Exception:
+
         db.rollback()
         raise
 
-# Update command status
+# Update command status safely
 def update_command_status(
     db: Session,
     command_id: int,
     device_id: int,
     status: str
 ):
+
     command = db.get(models.Command, command_id)
 
     if command is None:
@@ -236,12 +274,23 @@ def update_command_status(
     if status not in ("COMPLETED", "FAILED"):
         raise ValueError("Invalid command status")
 
-    # Do not overwrite a finished command
-    if command.command_status != "PENDING":
-        return command
-
     try:
-        command.command_status = status
+
+        # Only update commands that are still pending
+        (
+            db.query(models.Command)
+            .filter(
+                models.Command.command_id == command_id,
+                models.Command.device_id == device_id,
+                models.Command.command_status == "PENDING"
+            )
+            .update(
+                {
+                    models.Command.command_status: status
+                },
+                synchronize_session=False
+            )
+        )
 
         db.commit()
         db.refresh(command)
@@ -249,5 +298,39 @@ def update_command_status(
         return command
 
     except Exception:
+
+        db.rollback()
+        raise
+
+# Expire commands that have not received an ACK
+def expire_pending_commands(db: Session) -> int:
+
+    try:
+
+        expired = (
+            db.query(models.Command)
+            .filter(
+                models.Command.command_status == "PENDING",
+                models.Command.time_command <=
+                func.timestampadd(
+                    text("SECOND"),
+                    -COMMAND_TIMEOUT_SECONDS,
+                    func.now(3)
+                )
+            )
+            .update(
+                {
+                    models.Command.command_status: "TIMEOUT"
+                },
+                synchronize_session=False
+            )
+        )
+
+        db.commit()
+
+        return expired
+
+    except Exception:
+
         db.rollback()
         raise

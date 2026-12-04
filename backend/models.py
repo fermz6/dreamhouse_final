@@ -1,17 +1,16 @@
-
 from sqlalchemy import (
     Column,
     Integer,
     String,
     ForeignKey,
-    DateTime,
     Numeric,
     Boolean,
     text
 )
 
-from database import Base
+from sqlalchemy.dialects.mysql import DATETIME
 
+from database import Base
 
 # Rooms
 class Room(Base):
@@ -56,7 +55,7 @@ class Actuator(Base):
         primary_key=True
     )
     current_state = Column(String(50))
-    updated = Column(DateTime)
+    updated = Column(DATETIME(fsp=3))
 
 
 # Sensor readings
@@ -73,7 +72,7 @@ class SensorReading(Base):
     reading_value = Column(Numeric(10, 2), nullable=False)
     unit = Column(String(10), nullable=False)
     time_reading = Column(
-        DateTime,
+        DATETIME(fsp=3),
         nullable=False,
         server_default=text("CURRENT_TIMESTAMP")
     )
@@ -124,7 +123,7 @@ class Command(Base):
         server_default=text("'PENDING'")
     )
     time_command = Column(
-        DateTime,
+        DATETIME(fsp=3),
         nullable=False,
         server_default=text("CURRENT_TIMESTAMP")
     )
@@ -142,7 +141,7 @@ class ActuatorHistory(Base):
     )
     state_value = Column(String(50), nullable=False)
     time_changed = Column(
-        DateTime,
-        nullable=False,
-        server_default=text("CURRENT_TIMESTAMP")
-    )
+    DATETIME(fsp=3),
+    nullable=False,
+    server_default=text("CURRENT_TIMESTAMP(3)")
+)

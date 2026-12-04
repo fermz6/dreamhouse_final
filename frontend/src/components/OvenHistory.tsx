@@ -1,3 +1,4 @@
+import { formatDateTimeMs } from "../utils/dateFormat";
 import OvenSignalChart from "./OvenSignalChart";
 import { useEffect, useState } from "react";
 import { CookingPot } from "lucide-react";
@@ -267,7 +268,7 @@ function OvenHistory({
             </div>
 
             <OvenSignalChart events={events} />
-            
+
             {events.length === 0 ? (
 
               <p className="text-secondary">
@@ -301,9 +302,8 @@ function OvenHistory({
                         <td>
 
                           <span
-                            className={`badge ${
-                              getEventClass(event.state)
-                            }`}
+                            className={`badge ${getEventClass(event.state)
+                              }`}
                           >
                             {event.state}
                           </span>
@@ -311,9 +311,7 @@ function OvenHistory({
                         </td>
 
                         <td>
-                          {new Date(
-                            event.timestamp
-                          ).toLocaleString()}
+                          {formatDateTimeMs(event.timestamp)}
                         </td>
 
                       </tr>

@@ -13,15 +13,36 @@ import models
 import schemas
 import crud
 
+import asyncio
+
+from command_monitor import monitor_commands
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
 
     start_mqtt()
 
+    stop_event = asyncio.Event()
+
+    monitor_task = asyncio.create_task(
+        monitor_commands(stop_event)
+    )
+
     try:
+
         yield
+
     finally:
-        stop_mqtt()
+
+        stop_event.set()
+
+        try:
+
+            await monitor_task
+
+        finally:
+
+            stop_mqtt()
 
 # Create FastAPI application
 app = FastAPI(
@@ -208,11 +229,23 @@ def send_command(
         )
 
     command.value_command = value
-
+    
     try:
         new_command = crud.create_command(
             db,
             command
+        )
+
+    except crud.PendingCommandError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail=str(exc)
+        )
+
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=400,
+            detail=str(exc)
         )
 
     except ValueError as error:

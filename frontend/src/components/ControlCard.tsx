@@ -51,6 +51,8 @@ function getCommandClass(status: string): string {
     case "ERROR":
     case "REJECTED":
       return "text-bg-danger";
+    case "TIMEOUT":
+      return "text-bg-warning";
 
     default:
       return "text-bg-secondary";
